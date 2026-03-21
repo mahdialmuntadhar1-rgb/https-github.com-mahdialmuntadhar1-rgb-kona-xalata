@@ -38,7 +38,10 @@ export function useBusinesses({ governorate, category, search }: UseBusinessesOp
 
       let query = supabase
         .from('businesses')
-        .select('id, name, phone, category, governorate, created_at', { count: 'exact' })
+        .select('id, name, phone, category, governorate, city, address, created_at', { count: 'exact' })
+        .neq('name', 'Unknown')
+        .not('name', 'is', null)
+        .neq('name', '')
 
       if (governorate && governorate !== 'all') {
         query = query.eq('governorate', governorate)
@@ -52,7 +55,10 @@ export function useBusinesses({ governorate, category, search }: UseBusinessesOp
         query = query.ilike('name', `%${search.trim()}%`)
       }
 
-      const { data, error: sbError, count } = await query.range(from, to).order('created_at', { ascending: false })
+      const { data, error: sbError, count } = await query
+        .range(from, to)
+        .order('governorate', { ascending: true })
+        .order('name', { ascending: true })
 
       if (sbError) {
         setError(sbError.message)

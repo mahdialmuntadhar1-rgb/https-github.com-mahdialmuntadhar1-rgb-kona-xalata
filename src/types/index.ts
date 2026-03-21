@@ -4,6 +4,8 @@ export interface Business {
   phone: string | null
   category: string
   governorate: string
+  city: string | null
+  address: string | null
   created_at: string
 }
 
